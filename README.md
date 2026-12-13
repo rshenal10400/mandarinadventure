@@ -2,6 +2,13 @@
 
 An HSK 1 story game. Covers all 300 words of the new HSK 1 list (Nov 2025 syllabus).
 
+## Play
+
+Once GitHub Pages is on (Settings → Pages → Deploy from branch `main`, folder `/`), the game is at
+https://rshenal10400.github.io/mandarinadventure/
+
+`index.html` forwards there to `dist/mandarin-adventures.html`, so run `python3 tools/build.py` and commit `dist/` after editing stories.
+
 ## Layout
 
 ```
