@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>你好，中国 · A Mandarin adventure</title>
+<meta name="theme-color" content="#b3261e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="你好中国">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap">
 <style>
 :root{--bg:#1b1424;--box:#fffaf0;--ink:#241a1a;--mute:#6d5f5a;--red:#b3261e;--jade:#1f6b57;--gold:#e8b23a;--line:#e5d8c3;--tint:#f3e9d6;--ok:#1f7a4f;--bad:#b3261e;
@@ -58,6 +64,13 @@ input{font:inherit;padding:10px 12px;border-radius:10px;border:2px solid var(--l
 #vn{margin:8px 0 0;font-size:.78rem;opacity:.85}
 .pq{font-size:1.6rem;text-align:center;margin:10px 0}
 .kbd{font-size:.75rem;color:var(--mute);margin-top:8px}
+#toast{position:fixed;left:50%;top:14px;transform:translate(-50%,-20px);opacity:0;background:#241a1a;color:#fffaf0;padding:9px 16px;border-radius:99px;font-size:.9rem;z-index:20;pointer-events:none;transition:.25s;box-shadow:0 6px 18px rgba(0,0,0,.3)}#toast.on{opacity:1;transform:translate(-50%,0)}
+.daily{background:var(--tint);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:12px}.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin:8px 0 0}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--red));border-radius:99px}
+.wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:4px;margin-top:10px}
+.wc{border:0;border-radius:8px;padding:6px 0;font-size:1.1rem;line-height:1.2;min-height:40px}.wc.l3{font-size:.82rem}.wc.sel{outline:3px solid var(--gold)}
+.wc.new{background:var(--tint);color:var(--mute);opacity:.55}.wc.met{background:#f0d9a8;color:#3a2a10}.wc.learning{background:#e8b23a;color:#2a1a00}.wc.known{background:#5fb38d;color:#06241a}.wc.mastered{background:#1f6b57;color:#fff}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.82rem;color:var(--mute)}.legend span{display:flex;align-items:center;gap:5px}.legend .wc{display:inline-block;width:14px;height:14px;min-height:0;padding:0;border-radius:4px;opacity:1}
+.wd2{display:flex;gap:10px;align-items:center;background:var(--tint);border-radius:12px;padding:10px;margin-top:10px;min-height:64px;position:sticky;top:-16px;z-index:1;border:1px solid var(--line)}.wbig{font-size:1.8rem;font-weight:500}.wpy{font-style:normal;color:var(--jade)}
 #av.svgc{font-size:0;width:min(42vw,10.5rem)}.chr{width:100%;height:auto;display:block}
 .tiles{display:flex;flex-wrap:wrap;gap:6px;min-height:58px;margin:8px 0;align-items:center}.slot{border:2px dashed var(--line);border-radius:12px;padding:6px}.slot.good{border:2px solid var(--ok)}.slot.bad{border:2px solid var(--bad)}
 .tile{display:flex;flex-direction:column;align-items:center;border:2px solid var(--line);background:var(--tint);border-radius:10px;padding:4px 10px}.tile b{font-size:1.3rem;font-weight:500}.tile i{font-style:normal;color:var(--jade);font-size:.8rem}.tile.on{background:var(--box)}.tile.right{border-color:var(--ok)}.tile[hidden]{display:none}
@@ -231,11 +244,11 @@ function say(t){try{const u=new SpeechSynthesisUtterance((/[\u4e00-\u9fff]/.test
 function line(w,small){const tg=small?'span':'button';return '<div class="line">'+T(w).map(t=>`<${tg} class="wd" data-g="${esc(t.z.replace(/[！？。，]/g,''))} · ${esc(t.p)} = ${esc(t.g)}"><b>${esc(t.z)}</b><i>${esc(t.p)}</i></${tg}>`).join('')+'</div>'}
 function scene(bg){$('stage').className=bg;$('props').innerHTML=SV[bg]}
 function hud(){let q='';for(let k=Math.min(i,N.length-1);k>=0;k--)if(N[k].q){q=N[k].q;break}
-$('hud').innerHTML=`<span id="qt">${esc(q)}</span><span class="pill">${'❤️'.repeat(Math.max(0,hearts))}${'🖤'.repeat(Math.max(0,3-hearts))}</span><span class="pill">⭐ ${xp}</span><button class="pill" id="bk">📖 ${Object.keys(ALL).length}</button><button class="pill" id="en">EN ${showEn?'on':'off'}</button><button class="pill" id="sp">🐢 ${rate}×</button><button class="pill" id="ls">🎧 ${listen?'on':'off'}</button><button class="pill" id="th" aria-label="Theme">${themeIcon().split(' ')[0]}</button><button class="pill" id="hm" aria-label="Menu">🏠</button>`;
+$('hud').innerHTML=`<span id="qt">${esc(q)}</span><span class="pill">${'❤️'.repeat(Math.max(0,hearts))}${'🖤'.repeat(Math.max(0,3-hearts))}</span><span class="pill">⭐ ${xp}</span><span class="pill" title="Daily streak">🔥 ${streak()}</span><button class="pill" id="bk">📖 ${Object.keys(ALL).length}</button><button class="pill" id="en">EN ${showEn?'on':'off'}</button><button class="pill" id="sp">🐢 ${rate}×</button><button class="pill" id="ls">🎧 ${listen?'on':'off'}</button><button class="pill" id="th" aria-label="Theme">${themeIcon().split(' ')[0]}</button><button class="pill" id="hm" aria-label="Menu">🏠</button>`;
 $('bk').onclick=openBook;$('en').onclick=()=>{showEn=!showEn;draw()};$('sp').onclick=()=>{$('spd').hidden=!$('spd').hidden};$('ls').onclick=()=>{setListen(!listen);draw()};$('th').onclick=()=>{cycleTheme();hud()};$('hm').onclick=start}
 function start(){scene('title');setAv('🐼','',0,1);$('hud').innerHTML='';
-$('box').innerHTML=`<p class="big">你好，中国</p><div class="row" style="flex-wrap:wrap">${ST.map((s,k)=>`<button class="snd" data-s="${k}" aria-pressed="${sid==k}">${s.e} ${s.t}${DONE[k]?' ✓':''}</button>`).join('')}</div><p class="en" style="margin-bottom:10px">Nǐ hǎo, Zhōng guó · Hello, China. A beginner (HSK 1) Mandarin adventure: talk to people, finish quests, collect phrases. Tap any word to see its meaning.</p><label class="ask" for="nm">Your name (Chinese characters or letters)</label><input id="nm" maxlength="10" value="Alex" autocomplete="off"><label class="en" for="py" style="display:block;margin-top:8px">Pinyin (fills in automatically, edit if needed)</label><input id="py" maxlength="30" value="Alex" autocomplete="off"><div class="row"><button class="go" id="st">Start adventure</button></div><div class="row"><button class="snd" id="ch">📚 Chapters</button><button class="snd" id="ct" hidden>▶ Continue</button><button class="snd" id="pb">📖 Phrasebook (${Object.keys(ALL).length})</button></div><div class="row"><button class="snd" id="lt">🎧 Sound only: ${listen?'on':'off'}</button><button class="snd" id="tt">${themeIcon()}</button></div><p class="note" id="vw" hidden>No Chinese voice found on this device. The game still works, but audio and Sound-only mode need a Chinese (zh-CN) voice from your system speech settings.</p><p class="kbd">Keys: 1–3 pick an answer · Enter next · R replay audio · Esc close</p>`;
-$('pb').onclick=openBook;$('tt').onclick=()=>{cycleTheme();$('tt').textContent=themeIcon()};checkVoice();
+$('box').innerHTML=`<p class="big">你好，中国</p>${dailyCard()}<div class="row" style="flex-wrap:wrap">${ST.map((s,k)=>`<button class="snd" data-s="${k}" aria-pressed="${sid==k}">${s.e} ${s.t}${DONE[k]?' ✓':''}</button>`).join('')}</div><p class="en" style="margin-bottom:10px">Nǐ hǎo, Zhōng guó · Hello, China. A beginner (HSK 1) Mandarin adventure: talk to people, finish quests, collect phrases. Tap any word to see its meaning.</p><label class="ask" for="nm">Your name (Chinese characters or letters)</label><input id="nm" maxlength="10" value="Alex" autocomplete="off"><label class="en" for="py" style="display:block;margin-top:8px">Pinyin (fills in automatically, edit if needed)</label><input id="py" maxlength="30" value="Alex" autocomplete="off"><div class="row"><button class="go" id="st">Start adventure</button></div><div class="row"><button class="snd" id="ch">📚 Chapters</button><button class="snd" id="ct" hidden>▶ Continue</button><button class="snd" id="pb">📖 Phrasebook (${Object.keys(ALL).length})</button></div><div class="row"><button class="snd" id="lt">🎧 Sound only: ${listen?'on':'off'}</button><button class="snd" id="tt">${themeIcon()}</button></div><p class="note" id="vw" hidden>No Chinese voice found on this device. The game still works, but audio and Sound-only mode need a Chinese (zh-CN) voice from your system speech settings.</p><div class="row">${installBtn()}</div><p class="kbd">Keys: 1–3 pick an answer · Enter next · R replay audio · Esc close</p>`;
+$('pb').onclick=openBook;wireDaily();wireInstall();$('tt').onclick=()=>{cycleTheme();$('tt').textContent=themeIcon()};checkVoice();
 $('nm').oninput=()=>{const v=$('nm').value;$('py').value=/[\u4e00-\u9fff]/.test(v)?autoPy(v):v};$('st').onclick=()=>{xp=0;book={};begin(0)};$('ch').onclick=chapters;$('lt').onclick=()=>{setListen(!listen);$('lt').textContent='🎧 Sound only: '+(listen?'on':'off')};function setCt(){let sv=null;sv=LS.g(saveKey(),null);const c=$('ct');c.hidden=true;if(sv&&sv.i>0&&sv.i<N.length){c.hidden=false;c.onclick=()=>{name=sv.name||'Alex';pyin=sv.pyin||name;xp=sv.xp||0;book=sv.book||{};let k=sv.i;while(k>0&&!N[k].q)k--;i=k;hearts=3;draw()}}}
 document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{sid=+b.dataset.s;N=ST[sid].s;PA=ST[sid].pa;document.querySelectorAll('[data-s]').forEach(x=>x.setAttribute('aria-pressed',x===b));setCt()});setCt()}
 let listen=false;try{listen=localStorage.getItem('zhListen')==='1'}catch(e){}
@@ -252,26 +265,26 @@ const n=N[i];const bgn=(()=>{for(let k=i;k>=0;k--)if(N[k].bg)return N[k].bg})();
 if($('stage').className!==bgn)scene(bgn);
 hud();const b=$('box');
 if(n.nar){b.innerHTML=`<p class="nar">${esc(nm(n.nar))}</p><div class="row"><button class="go" id="nx">Next ▸</button></div>`;setAv(PA,'',0,1);$('nx').onclick=next;return}
-if(n.w){say(zh(n.w));setAv(n.av,nm(n.who),exprOf(n));SEEN[zh(n.w)]=[n.w,n.en];LS.s('zhSeen',SEEN);b.innerHTML=`<span id="who">${esc(nm(n.who))}</span><div id="ln">${listen?'<div class="line"><span class="lsn">🎧 Listen…</span></div>':line(n.w)}</div><p id="gl">${listen?'Listen, then tap 👁 to check the words.':'Tap a word to see what it means.'+HAS_STAR()}</p>${showEn?`<p class="en">“${esc(nm(n.en))}”</p>`:''}<div class="row"><button class="snd" id="pl" aria-label="Play audio">🔊</button>${listen?'<button class="snd" id="pk" aria-label="Show words">👁</button>':''}<button class="go" id="nx">Next ▸</button></div>`;
+if(n.w){say(zh(n.w));setAv(n.av,nm(n.who),exprOf(n));SEEN[zh(n.w)]=[n.w,n.en];LS.s('zhSeen',SEEN);markWords(n.w);b.innerHTML=`<span id="who">${esc(nm(n.who))}</span><div id="ln">${listen?'<div class="line"><span class="lsn">🎧 Listen…</span></div>':line(n.w)}</div><p id="gl">${listen?'Listen, then tap 👁 to check the words.':'Tap a word to see what it means.'+HAS_STAR()}</p>${showEn?`<p class="en">“${esc(nm(n.en))}”</p>`:''}<div class="row"><button class="snd" id="pl" aria-label="Play audio">🔊</button>${listen?'<button class="snd" id="pk" aria-label="Show words">👁</button>':''}<button class="go" id="nx">Next ▸</button></div>`;
 $('pl').onclick=()=>say(zh(n.w));if($('pk'))$('pk').onclick=()=>{$('ln').innerHTML=line(n.w);$('gl').textContent='Tap a word to see what it means.'+HAS_STAR();wire();$('pk').hidden=true};$('nx').onclick=next;wire();return}
 {let L=null;for(let k=i-1;k>=0&&!N[k].nar&&!N[k].q;k--)if(N[k].w){L=N[k];break}if(L)setAv(L.av,nm(L.who),'neutral');else setAv(PA,'',0,1)}
 b.innerHTML=`<p class="ask">${esc(nm(n.ask))}</p>`+shuf(n.c.map((o,k)=>[o,k])).map(([o,k],ix)=>`<div class="ow"><button class="opt" data-k="${k}">${o[0]?(listen?`<span class="lab">${'ABCD'[ix]}</span><span class="hid" hidden>${line(o[0],1)}</span>`:line(o[0],1)):`<span class="wd"><b style="font-size:1.2rem">${esc(o[1])}</b></span>`}${o[0]?`<div class="en" hidden>${esc(nm(o[1]))}</div>`:''}</button>${o[0]?`<button class="snd" data-a="${k}" aria-label="Play audio">🔊</button>`:''}</div>`).join('')+'<p id="fb"></p><div class="row" id="rw"></div>';
-b.querySelectorAll('.opt').forEach(el=>el.onclick=()=>pick(n,+el.dataset.k,el));b.querySelectorAll('[data-a]').forEach(el=>el.onclick=()=>say(zh(n.c[+el.dataset.a][0])))}
+b.querySelectorAll('.opt').forEach(el=>el.onclick=()=>pick(n,+el.dataset.k,el));n.c.forEach(o=>{if(o[0])markWords(o[0])});b.querySelectorAll('[data-a]').forEach(el=>el.onclick=()=>say(zh(n.c[+el.dataset.a][0])))}
 function wire(){document.querySelectorAll('#box .wd').forEach(el=>el.onclick=()=>{$('gl').textContent=el.dataset.g})}
 function pick(n,k,el){const o=n.c[k];const fb=$('fb');
 if(!o[2]){hearts--;react('surprised');el.classList.add('wrong');el.disabled=true;const e1=el.querySelector('.en');if(e1)e1.hidden=false;revealOpt(el);hud();
 fb.className='bad';fb.textContent=`Not quite. That means “${nm(o[1])}”. Try another.`;
 if(hearts<=0){fb.textContent='Out of hearts! Let’s retry this quest.';document.querySelectorAll('.opt').forEach(x=>x.disabled=true);$('rw').innerHTML='<button class="go" id="rt">Retry quest</button>';$('rt').onclick=()=>{let k=i;while(!N[k].q)k--;i=k;hearts=3;draw()}}return}
 el.classList.add('right');const e2=el.querySelector('.en');if(e2)e2.hidden=false;document.querySelectorAll('.opt').forEach(x=>{x.disabled=true;revealOpt(x)});
-xp+=10;react('happy');hud();if(o[0]){book[zh(o[0])]=[o[0],o[1]];ALL[zh(o[0])]=[o[0],o[1]];LS.s('zhBookAll',ALL);say(zh(o[0]));hud()}
+xp+=10;addXP(10);react('happy');hud();if(o[0]){markWords(o[0]);book[zh(o[0])]=[o[0],o[1]];ALL[zh(o[0])]=[o[0],o[1]];LS.s('zhBookAll',ALL);say(zh(o[0]));hud()}
 fb.className='ok';fb.textContent='Correct! +10 XP'+(o[0]?' · saved to your phrasebook':'');
 $('rw').innerHTML='<button class="go" id="nx">Next ▸</button>';$('nx').onclick=next;const rw=$('rw');if(rw.scrollIntoView)rw.scrollIntoView({block:'nearest'})}
 function next(){i++;if(i<N.length&&N[i].q)hearts=3;if(i<N.length){LS.s(saveKey(),{i:i,xp:xp,name:name,pyin:pyin,book:book});}try{draw()}catch(e){$('box').innerHTML='<p class="nar">Something went wrong loading this scene.</p><div class="row"><button class="go" id="nx">Skip ▸</button></div>';$('nx').onclick=next}}
 function end(){scene('title');setAv('🎉','',0,1);hud();
 LS.r(saveKey());DONE[sid]=1;LS.s('zhDone',DONE);
 const n=Object.keys(book).length,nx=ST.findIndex((s,k)=>k!==sid&&!DONE[k]);
-$('box').innerHTML=`<p class="big">Quests complete!</p><p class="ask">${ST[sid].e} ${esc(ST[sid].t)}</p><p class="en">You earned ⭐ ${xp} XP and collected ${n} phrases in this story (${Object.keys(ALL).length} in your phrasebook overall). Practise them now, or start another story.</p><div class="row"><button class="snd" id="ob">📖 Phrasebook</button><button class="snd" id="pr">🎯 Practise</button></div><div class="row">${nx>=0?`<button class="go" id="ns">Next story: ${ST[nx].e} ${esc(ST[nx].t)}</button>`:''}<button class="${nx>=0?'snd':'go'}" id="ag">Menu</button></div>`;
-$('ob').onclick=openBook;$('pr').onclick=()=>practice();$('ag').onclick=start;if(nx>=0)$('ns').onclick=()=>{sid=nx;N=ST[nx].s;PA=ST[nx].pa;xp=0;book={};i=0;hearts=3;draw()}}
+$('box').innerHTML=`<p class="big">Quests complete!</p><p class="ask">${ST[sid].e} ${esc(ST[sid].t)}</p><p class="en">You earned ⭐ ${xp} XP and collected ${n} phrases in this story (${Object.keys(ALL).length} in your phrasebook overall). Practise them now, or start another story. 🔥 ${streak()}-day streak.</p><div class="row"><button class="snd" id="ob">📖 Phrasebook</button><button class="snd" id="pr">🎯 Practise</button><button class="snd" id="rv4">🧠 Review words</button></div><div class="row">${nx>=0?`<button class="go" id="ns">Next story: ${ST[nx].e} ${esc(ST[nx].t)}</button>`:''}<button class="${nx>=0?'snd':'go'}" id="ag">Menu</button></div>`;
+$('ob').onclick=openBook;$('pr').onclick=()=>practice();$('rv4').onclick=()=>review();$('ag').onclick=start;if(nx>=0)$('ns').onclick=()=>{sid=nx;N=ST[nx].s;PA=ST[nx].pa;xp=0;book={};i=0;hearts=3;draw()}}
 function openBook(){const b=$('book'),ks=Object.keys(ALL);
 b.innerHTML=`<h2>Phrasebook (${ks.length})</h2><p class="en">Every phrase you’ve answered correctly, across all stories. Tap one to hear it.</p>`+practiceMenu()+(ks.length?ks.map(k=>`<button class="bk" data-z="${esc(k)}"><span><b>${esc(k)}</b><small><em>${esc(T(ALL[k][0]).map(t=>t.p).join(' '))}</em> · ${esc(nm(ALL[k][1]))}</small></span><i>🔊</i></button>`).join('')+'<div class="row"><button class="snd" id="clr">Clear phrasebook</button></div>':'<p>Answer correctly in a quest to collect phrases. Collect 4 to unlock practice.</p>')+'<div class="row"><button class="go" id="cb">Close</button></div>';
 b.classList.add('on');b.scrollTop=0;$('cb').onclick=()=>b.classList.remove('on');b.querySelectorAll('.bk').forEach(el=>el.onclick=()=>say(el.dataset.z));
@@ -292,7 +305,7 @@ const qs=shuf(keys).slice(0,10).map(k=>{let t=mode;if(t==='mix'){const ts=['mean
 let qi=0,sc=0;b.classList.add('on');
 const enOf=k=>nm(P[k][1]);
 const others=(k,f)=>shuf(all.filter(x=>x!==k&&enOf(x)!==enOf(k))).filter((x,i,a)=>a.findIndex(y=>f(y)===f(x))===i).slice(0,2);
-function done(ok,k){b.querySelectorAll('.opt,.tile').forEach(x=>x.disabled=true);if(ok)sc++;
+function done(ok,k){b.querySelectorAll('.opt,.tile').forEach(x=>x.disabled=true);if(ok){sc++;addXP(5)}
 const f=$('pfb');f.className=ok?'ok':'bad';f.innerHTML=(ok?'Correct!':'Not quite.')+` <b>${esc(k)}</b> · ${esc(T(P[k][0]).map(t=>t.p).join(' '))} = ${esc(enOf(k))}`;
 say(k);$('prw').innerHTML='<button class="go" id="nx2">Next ▸</button>';$('nx2').onclick=()=>{qi++;q()};$('nx2').focus()}
 function q(){
@@ -318,6 +331,73 @@ say(k);if($('pl2'))$('pl2').onclick=()=>say(k);if($('big'))$('big').onclick=()=>
 b.querySelectorAll('.opt').forEach(el=>el.onclick=()=>{const ok=opts[+el.dataset.i]===ans;b.querySelectorAll('.opt').forEach(x=>{if(opts[+x.dataset.i]===ans)x.classList.add('right')});if(!ok)el.classList.add('wrong');if(lis)$('pqz').innerHTML=line(w,1);done(ok,k)})}
 b.scrollTop=0;$('cb').onclick=()=>b.classList.remove('on')}
 q()}
+/* ---------- HSK 1 words, spaced repetition, daily streak ---------- */
+let HSK=[],HSKI={};
+let WS=LS.g('zhWords',{}),DAYS=LS.g('zhDays',{});
+const GOAL=50,DAY=864e5,BOX=[0,1,2,4,7,15,30];/* review interval in days per box */
+const saveWS=()=>LS.s('zhWords',WS);
+const dkey=t=>new Date(t).toLocaleDateString('en-CA');
+const today=()=>dkey(Date.now());
+function setHSK(rows){HSK=rows;HSK.forEach((r,k)=>HSKI[r[0]]=k)}
+function markWords(w){let n=0;T(w).forEach(t=>{const z=t.z.replace(/[^一-鿿]/g,'');if(HSKI[z]==null)return;
+if(!WS[z]){WS[z]={s:0,b:0,d:Date.now(),ok:0,no:0};n++}WS[z].s++});saveWS();if(n)toast(`🈶 ${n} new HSK word${n>1?'s':''}`)}
+function wstate(z){const s=WS[z];if(!s)return 'new';if(s.b>=5)return 'mastered';if(s.b>=3)return 'known';if(s.b>=1)return 'learning';return 'met'}
+const dueList=()=>Object.keys(WS).filter(z=>WS[z].d<=Date.now()).sort((a,b)=>WS[a].b-WS[b].b||WS[a].d-WS[b].d);
+function streak(){let t=Date.now(),n=0;if(!(DAYS[dkey(t)]>0))t-=DAY;while(DAYS[dkey(t)]>0){n++;t-=DAY}return n}
+function addXP(n){const d=today(),before=DAYS[d]||0;DAYS[d]=before+n;LS.s('zhDays',DAYS);
+if(before<GOAL&&DAYS[d]>=GOAL)toast(`🎯 Daily goal reached! 🔥 ${streak()}-day streak`,3500);else if(!before)toast(`🔥 ${streak()}-day streak`)}
+function toast(msg,ms){let t=$('toast');if(!t){t=document.createElement('div');t.id='toast';t.setAttribute('role','status');document.body.appendChild(t)}
+t.textContent=msg;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),ms||2200)}
+function dailyCard(){const x=DAYS[today()]||0,s=streak(),pct=Math.min(100,Math.round(x/GOAL*100)),due=dueList().length,met=Object.keys(WS).length;
+return `<div class="daily"><div class="row" style="margin:0;justify-content:space-between"><b>🔥 ${s}-day streak</b><span class="en" style="margin:0">Today ${Math.min(x,GOAL)}/${GOAL} XP${x>=GOAL?' ✓':''}</span></div><div class="bar"><i style="width:${pct}%"></i></div>
+<div class="row" style="flex-wrap:wrap"><button class="snd" id="rv2">🧠 Review${due?` (${due} due)`:''}</button><button class="snd" id="wg">🈶 HSK 1 words ${met}/${HSK.length||300}</button></div></div>`}
+function wireDaily(){if($('rv2'))$('rv2').onclick=()=>review();if($('wg'))$('wg').onclick=openWords}
+/* word grid */
+function openWords(sel){const b=$('book'),cnt={new:0,met:0,learning:0,known:0,mastered:0};HSK.forEach(r=>cnt[wstate(r[0])]++);
+const due=dueList().length,met=HSK.length-cnt.new;
+b.innerHTML=`<h2>HSK 1 words · ${met}/${HSK.length}</h2><p class="en">Every word of the new HSK 1 list. Words light up as you meet them in stories, and get greener as you review them.</p>
+<div class="legend">${[['new','not met',cnt.new],['met','met',cnt.met],['learning','learning',cnt.learning],['known','known',cnt.known],['mastered','mastered',cnt.mastered]].map(([c,l,n])=>`<span><i class="wc ${c}"></i>${l} ${n}</span>`).join('')}</div>
+<div class="row"><button class="go" id="rv3">🧠 Review${due?` ${Math.min(due,10)} of ${due} due`:' (nothing due)'}</button><button class="snd" id="cb">Close</button></div>
+<div id="wd" class="wd2"><span class="en">Tap a word to see it.</span></div>
+<div class="wgrid">${HSK.map((r,k)=>`<button class="wc ${wstate(r[0])}${r[0].length>2?' l3':''}" data-w="${k}" aria-label="${esc(r[0])} ${esc(r[1])}">${esc(r[0])}</button>`).join('')}</div>`;
+b.classList.add('on');b.scrollTop=0;$('cb').onclick=()=>b.classList.remove('on');$('rv3').onclick=()=>review();
+b.querySelectorAll('[data-w]').forEach(el=>el.onclick=()=>{const r=HSK[+el.dataset.w],s=WS[r[0]],st=wstate(r[0]);
+b.querySelectorAll('.wc.sel').forEach(x=>x.classList.remove('sel'));el.classList.add('sel');
+const info=!s?'Not met yet. Keep playing to find it in a story.':`Seen ${s.s}× · reviews ✓${s.ok} ✗${s.no} · ${s.d<=Date.now()?'due now':'next review '+new Date(s.d).toLocaleDateString()}`;
+$('wd').innerHTML=`<button class="snd" id="wsay" aria-label="Play audio">🔊</button><div><b class="wbig">${esc(r[0])}</b> <i class="wpy">${esc(r[1])}</i><div>${esc(r[2])}</div><small class="en">${st[0].toUpperCase()+st.slice(1)} · ${info}</small></div>`;
+$('wsay').onclick=()=>say(r[0]);say(r[0])});
+if(sel!=null){const el=b.querySelector(`[data-w="${sel}"]`);if(el)el.click()}}
+/* spaced-repetition review */
+function grade(z,ok){const s=WS[z];if(!s)return;if(ok){s.ok++;s.b=Math.min(s.b+1,BOX.length-1);s.d=Date.now()+BOX[s.b]*DAY-36e5}else{s.no++;s.b=Math.max(1,s.b-2);s.d=Date.now()+6e5}saveWS()}
+function review(){const b=$('book'),met=Object.keys(WS);b.classList.add('on');
+if(met.length<3){b.innerHTML='<h2>Review</h2><p class="en">Meet a few HSK words in a story first. They appear here automatically.</p><div class="row"><button class="go" id="cb">Close</button></div>';$('cb').onclick=()=>b.classList.remove('on');return}
+let due=dueList(),extra=false;if(!due.length){due=shuf(met);extra=true}
+const qs=due.slice(0,10).map(z=>({z,t:['mean','mean','listen','rev'][Math.floor(Math.random()*4)]}));let qi=0,sc=0;
+const H=z=>HSK[HSKI[z]],dist=(z,f)=>shuf(HSK.filter(r=>r[0]!==z&&r[2]!==H(z)[2])).slice(0,2);
+function q(){if(qi>=qs.length){const left=dueList().length;
+b.innerHTML=`<h2>Review done</h2><p class="big">${sc} / ${qs.length}</p><p class="en">${left?`${left} more due. Keep going, or come back later.`:'All caught up. Words come back just before you’d forget them.'} 🔥 ${streak()}-day streak.</p><div class="row">${left?'<button class="go" id="ra">Review more</button>':''}<button class="snd" id="wg2">🈶 Word grid</button><button class="snd" id="cb">Close</button></div>`;
+if($('ra'))$('ra').onclick=()=>review();$('wg2').onclick=()=>openWords();$('cb').onclick=()=>b.classList.remove('on');return}
+const {z,t}=qs[qi],r=H(z),lis=t==='listen'||(t==='mean'&&listen);
+const head=`<h2>Review ${qi+1} / ${qs.length}${extra?' · extra':''}</h2>`,foot='<p id="pfb"></p><div class="row" id="prw"><button class="snd" id="cb">Quit</button></div>';
+let opts;if(t==='rev'){opts=shuf([r,...dist(z)]);
+b.innerHTML=head+`<p class="ask">Which word means…</p><p class="pq" style="font-size:1.3rem">“${esc(r[2])}”</p><div>`+opts.map((o,ix)=>`<button class="opt" data-i="${ix}"><span class="wbig">${esc(o[0])}</span> <i class="wpy">${esc(o[1])}</i></button>`).join('')+'</div>'+foot}
+else{opts=shuf([r,...dist(z)]);
+b.innerHTML=head+`<p class="ask">${lis?'Listen. What does it mean?':'What does this word mean?'}</p><div class="pq" id="pqz">${lis?'<button class="snd" id="big" style="font-size:2rem;padding:14px 22px" aria-label="Play audio">🔊</button>':`<b class="wbig" style="font-size:2.6rem">${esc(r[0])}</b><br><i class="wpy">${esc(r[1])}</i>`}</div><div class="row" style="justify-content:center">${lis?'':'<button class="snd" id="pl2" aria-label="Play audio">🔊</button>'}</div><div>`+opts.map((o,ix)=>`<button class="opt" data-i="${ix}">${esc(o[2])}</button>`).join('')+'</div>'+foot;say(z)}
+if($('pl2'))$('pl2').onclick=()=>say(z);if($('big'))$('big').onclick=()=>say(z);$('cb').onclick=()=>b.classList.remove('on');b.scrollTop=0;
+b.querySelectorAll('.opt').forEach(el=>el.onclick=()=>{const ok=opts[+el.dataset.i]===r;b.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(opts[+x.dataset.i]===r)x.classList.add('right')});
+if(!ok)el.classList.add('wrong');else{sc++;addXP(5)}grade(z,ok);if(lis)$('pqz').innerHTML=`<b class="wbig" style="font-size:2.6rem">${esc(r[0])}</b><br><i class="wpy">${esc(r[1])}</i>`;
+const f=$('pfb');f.className=ok?'ok':'bad';f.innerHTML=(ok?'Correct!':'Not quite.')+` <b>${esc(r[0])}</b> · ${esc(r[1])} = ${esc(r[2])}`+(ok?` <span class="en">· next in ${BOX[WS[z].b]} day${BOX[WS[z].b]>1?'s':''}</span>`:' <span class="en">· back again soon</span>');
+if(t!=='mean'||lis)say(z);$('prw').innerHTML='<button class="go" id="nx2">Next ▸</button>';$('nx2').onclick=()=>{qi++;q()};$('nx2').focus()})}
+q()}
+/* install (PWA) */
+let _inst=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();_inst=e;const x=$('ins');if(x)x.hidden=false});
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+function installBtn(){const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!standalone();
+return standalone()?'':`<button class="snd" id="ins" ${_inst||ios?'':'hidden'}>📲 Install app</button>`}
+function wireInstall(){const x=$('ins');if(!x)return;x.onclick=async()=>{if(_inst){_inst.prompt();const r=await _inst.userChoice;_inst=null;x.hidden=true;if(r.outcome==='accepted')toast('Installed! Find 你好中国 on your home screen.')}
+else toast('On iPhone: tap Share ⬆️, then “Add to Home Screen”.',5000)}}
+if('serviceWorker'in navigator&&/^https?:/.test(location.protocol))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+
 document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;
 const bk=$('book').classList.contains('on'),root=bk?$('book'):$('box');
 if(e.key==='Escape'&&bk){$('book').classList.remove('on');return}
@@ -329,7 +409,7 @@ const rg=$('rg');rg.value=rate;$('rv').textContent=rate+'×';rg.oninput=()=>{rat
 function loadStories(){if(window.__STORIES__)return Promise.resolve(window.__STORIES__);
 return fetch('stories/index.json').then(r=>r.json()).then(m=>Promise.all(m.map(f=>fetch('stories/'+f).then(r=>{if(!r.ok)throw Error(f);return r.json()}))))}
 $('box').innerHTML='<p class="nar">Loading stories…</p>';
-loadStories().then(a=>{ST=a.map(x=>({t:x.title,e:x.emoji,s:x.nodes,pa:x.player}));N=ST[0].s;PA=ST[0].pa;start()})
+Promise.all([loadStories(),window.__HSK1__?Promise.resolve(window.__HSK1__):fetch('tools/hsk1.tsv').then(r=>r.text()).then(t=>t.trim().split('\n').map(l=>l.split('\t')))]).then(([a,h])=>{setHSK(h);ST=a.map(x=>({t:x.title,e:x.emoji,s:x.nodes,pa:x.player}));N=ST[0].s;PA=ST[0].pa;start()})
 .catch(e=>{$('box').innerHTML='<p class="nar">Couldn’t load the story files. Open the built single file (dist/), or serve this folder, e.g. <code>python3 -m http.server</code>.</p>'});
 </script>
 </body>

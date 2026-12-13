@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """Validate stories/*.json, report HSK 1 coverage, and inline everything into one HTML file.
-Usage: python3 tools/build.py   ->  dist/mandarin-adventures.html"""
-import json, re, sys, pathlib
+Usage: python3 tools/build.py   ->  index.html (the game, served by GitHub Pages) + sw.js"""
+import json, re, sys, pathlib, hashlib
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 app = (ROOT / 'app.html').read_text(encoding='utf-8')
 scenes = set(re.findall(r'^(\w+):svg\(', app, re.M))
 manifest = json.loads((ROOT / 'stories/index.json').read_text(encoding='utf-8'))
-hsk = (ROOT / 'tools/hsk1.txt').read_text(encoding='utf-8').split()
+hsk_rows = [l.split('\t') for l in (ROOT / 'tools/hsk1.tsv').read_text(encoding='utf-8').strip().split('\n')]
+if any(len(r) != 3 for r in hsk_rows): sys.exit('tools/hsk1.tsv: every line needs word<TAB>pinyin<TAB>meaning')
+hsk = [r[0] for r in hsk_rows]
 cjk = lambda s: re.sub(r'[^一-鿿]', '', s)
 EXPR = {'neutral', 'happy', 'surprised', 'angry'}
 errors, stories, tokens_all = [], [], set()
@@ -48,8 +50,12 @@ covered = [w for w in hsk if w in tokens_all]
 print(f'HSK 1 coverage (as tappable words): {len(covered)}/{len(hsk)}')
 missing = [w for w in hsk if w not in tokens_all]
 if missing: print('  missing:', ' '.join(missing))
-data = json.dumps(stories, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
-out = app.replace('<!--STORIES-->', f'<script>window.__STORIES__={data};</script>', 1)
-(ROOT / 'dist').mkdir(exist_ok=True)
-(ROOT / 'dist/mandarin-adventures.html').write_text(out, encoding='utf-8')
-print(f'built dist/mandarin-adventures.html ({len(out)//1024} KB)')
+js = lambda o: json.dumps(o, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
+out = app.replace('<!--STORIES-->', f'<script>window.__STORIES__={js(stories)};window.__HSK1__={js(hsk_rows)};</script>', 1)
+(ROOT / 'index.html').write_text(out, encoding='utf-8')
+version = hashlib.sha1(out.encode()).hexdigest()[:10]
+sw = (ROOT / 'tools/sw.template.js').read_text(encoding='utf-8').replace('__VERSION__', version)
+(ROOT / 'sw.js').write_text(sw, encoding='utf-8')
+(ROOT / 'dist').mkdir(exist_ok=True)   # old link from before the app moved to index.html
+(ROOT / 'dist/mandarin-adventures.html').write_text('<!DOCTYPE html><meta charset="utf-8"><title>你好，中国</title><meta http-equiv="refresh" content="0; url=../"><script>location.replace("../")</script><a href="../">Open the game</a>\n', encoding='utf-8')
+print(f'built index.html ({len(out)//1024} KB), sw.js cache zh-{version}')

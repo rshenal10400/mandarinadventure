@@ -4,21 +4,29 @@ An HSK 1 story game. Covers all 300 words of the new HSK 1 list (Nov 2025 syllab
 
 ## Play
 
-Once GitHub Pages is on (Settings → Pages → Deploy from branch `main`, folder `/`), the game is at
-https://rshenal10400.github.io/mandarinadventure/
-
-`index.html` forwards there to `dist/mandarin-adventures.html`, so run `python3 tools/build.py` and commit `dist/` after editing stories.
+https://rshenal10400.github.io/mandarinadventure/ (GitHub Pages, `main` branch, root folder).
+It installs as a phone/desktop app (📲 Install app on the title screen, or Share → Add to Home Screen on iPhone) and works offline.
 
 ## Layout
 
 ```
-app.html                  the game (code, styles, scenes, characters); no story text
-stories/index.json        story order: list of file names
-stories/NN-name.json      one story each
-tools/build.py            validates stories, reports HSK 1 coverage, builds dist/
-tools/hsk1.txt            the 300 HSK 1 words
-dist/mandarin-adventures.html   single self-contained file to share or open offline
+app.html                 the game source (code, styles, scenes, characters); no story text
+stories/index.json       story order
+stories/NN-name.json     one story each
+tools/hsk1.tsv           the 300 HSK 1 words: word, pinyin, meaning (official order)
+tools/build.py           validates, reports coverage, builds index.html + sw.js
+tools/sw.template.js     offline service worker source
+index.html, sw.js        BUILT: don't edit by hand; commit them after building
+manifest.webmanifest, icons/   app install metadata
 ```
+
+## Learning features
+
+- **HSK 1 word grid:** all 300 words in official order, coloured by status (not met → met → learning → known → mastered). Tap a word to hear it and see its meaning and review history.
+- **Spaced repetition:** a word is "met" when it appears in dialogue or in an answer option. 🧠 Review shows due words (meaning, listening, reverse). Right answers move a word up a box (1, 2, 4, 7, 15, 30 days); a wrong answer brings it back in 10 minutes.
+- **Daily streak:** any XP earned in a day keeps the streak 🔥. Daily goal is 50 XP (story answer +10, practice or review +5).
+
+Progress is stored in the browser (localStorage), per device.
 
 ## Build
 
@@ -26,9 +34,9 @@ dist/mandarin-adventures.html   single self-contained file to share or open offl
 python3 tools/build.py
 ```
 
-The build fails, and names the file and node, if a story has a broken token, a question without exactly one right answer, an unknown scene, or an unknown expression.
+The build fails, and names the file and node, if a story has a broken token, a question without exactly one right answer, an unknown scene, or an unknown expression. Each build gives `sw.js` a new cache version, so installed copies pick up the update.
 
-`app.html` loads `stories/*.json` itself when the folder is served (`python3 -m http.server`, then open `/app.html`). Opened straight from disk, browsers block those files, so use the built file in `dist/`.
+For quick edits, serve the folder (`python3 -m http.server`) and open `/app.html`: it loads `stories/*.json` and `tools/hsk1.tsv` directly.
 
 ## Story format
 

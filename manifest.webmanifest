@@ -1,0 +1,17 @@
+{
+  "name": "你好，中国 · Mandarin Adventures",
+  "short_name": "你好中国",
+  "description": "HSK 1 Mandarin story adventures: talk to people, solve mysteries, learn all 300 HSK 1 words.",
+  "lang": "en",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1b1424",
+  "theme_color": "#b3261e",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
