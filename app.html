@@ -64,7 +64,7 @@ input{font:inherit;padding:10px 12px;border-radius:10px;border:2px solid var(--l
 #vn{margin:8px 0 0;font-size:.78rem;opacity:.85}
 .pq{font-size:1.6rem;text-align:center;margin:10px 0}
 .kbd{font-size:.75rem;color:var(--mute);margin-top:8px}
-#toast{position:fixed;left:50%;top:14px;transform:translate(-50%,-20px);opacity:0;background:#241a1a;color:#fffaf0;padding:9px 16px;border-radius:99px;font-size:.9rem;z-index:20;pointer-events:none;transition:.25s;box-shadow:0 6px 18px rgba(0,0,0,.3)}#toast.on{opacity:1;transform:translate(-50%,0)}
+#toast{position:fixed;left:50%;top:96px;transform:translate(-50%,-20px);opacity:0;background:#241a1a;color:#fffaf0;padding:9px 16px;border-radius:99px;font-size:.9rem;z-index:20;pointer-events:none;transition:.25s;box-shadow:0 6px 18px rgba(0,0,0,.3)}#toast.on{opacity:1;transform:translate(-50%,0)}
 .daily{background:var(--tint);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:12px}.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin:8px 0 0}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--red));border-radius:99px}
 .wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:4px;margin-top:10px}
 .wc{border:0;border-radius:8px;padding:6px 0;font-size:1.1rem;line-height:1.2;min-height:40px}.wc.l3{font-size:.82rem}.wc.sel{outline:3px solid var(--gold)}
@@ -169,7 +169,7 @@ const WHO={'Xiǎo Yuè':{h:'pigtails',sh:'#c0262d'},'Mr. Lin':{h:'bald',hc:GREY,
 'Zhang Wei':{h:'short',sh:'#1a1a1a',acc:['bowtie']},'Li Ming':{h:'short',sh:'#2b3d6b',acc:['bowtie','glasses']},'Waiter':{h:'short',acc:['bowtie']},
 'Master Bai':{h:'bald',hc:'#d9d6d0',acc:['beard'],sh:'#5a3a6b'},'Bai Dong':{h:'short',sh:'#2b2f3a',acc:['tie']},'Bai Xue':{h:'ponytail',sh:'#f4f4f4',acc:['coat']},
 'Xiao Lin':{h:'messy',sh:'#2f6b57'},'Ms. Fang':{h:'bun',hat:'chef',sh:'#f2efe8',acc:['apron']},'Mr. Tian':{h:'short',hc:'#4a2f22',acc:['glasses'],sh:'#7a2f45'},
-'Old Ma':{h:'short',hc:'#b9b6b2',hat:'cap',hatc:'#5a3a2a',acc:['mustache'],sh:'#6b5a3a'}};
+'Xiao Zhou':{h:'curly',sh:'#c77d2e'},'Shopkeeper':{h:'short',hc:'#d9d6d0',acc:['glasses'],sh:'#2f6b57'},'Old Ma':{h:'short',hc:'#b9b6b2',hat:'cap',hatc:'#5a3a2a',acc:['mustache'],sh:'#6b5a3a'}};
 const hsh=s=>[...String(s)].reduce((a,c)=>(a*31+c.codePointAt(0))>>>0,7);
 function charSpec(av,who){const base=AVS[av];if(!base)return null;const w=WHO[who]||{},sp=Object.assign({},base,w);
 const ex=(base.acc||[]).filter(a=>a==='sick'||a==='scarf');sp.acc=[...new Set([...(w.acc||base.acc||[]),...ex])];
