@@ -25,7 +25,7 @@ for f in manifest:
     d = json.loads((ROOT / 'stories' / f).read_text(encoding='utf-8'))
     for key in ('title', 'emoji', 'player', 'nodes'):
         if key not in d: errors.append(f'{f}: missing "{key}"')
-    toks = set()
+    toks, flags, conds = set(), set(), []
     for i, n in enumerate(d['nodes']):
         at = f'{f} node {i}'
         if i == 0 and 'bg' not in n: errors.append(f'{at}: first node needs "bg"')
@@ -39,7 +39,20 @@ for f in manifest:
             if sum(1 for o in n['c'] if o[2]) != 1: errors.append(f'{at}: needs exactly one correct option')
             for o in n['c']:
                 if o[0]: toks.update(tokens(o[0], at))
-        elif 'nar' not in n: errors.append(f'{at}: node is not nar / w / c')
+        elif 'pick' in n:
+            if not 2 <= len(n['pick']) <= 4: errors.append(f'{at}: "pick" needs 2-4 choices')
+            for o in n['pick']:
+                if len(o) < 2: errors.append(f'{at}: choice needs [tokens, English, flag?, points?]')
+                if o[0]: toks.update(tokens(o[0], at))
+                if len(o) > 2 and o[2]: flags.add(o[2])
+        elif 'nar' not in n: errors.append(f'{at}: node is not nar / w / c / pick')
+        if 'if' in n: conds.append((at, n['if']))
+        if 'ending' in n and 'q' not in n: errors.append(f'{at}: "ending" goes on a chapter (q) node')
+    for at, c in conds:
+        for part in c.split('&'):
+            part = part.strip()
+            if re.fullmatch(r'pts\s*(>=|<)\s*\d+', part): continue
+            if part.lstrip('!') not in flags: errors.append(f'{at}: "if" uses flag "{part.lstrip("!")}" that no choice sets')
     tokens_all |= toks
     print(f'  {d["emoji"]} {d["title"]:<34} {sum(1 for n in d["nodes"] if "q" in n):>2} chapters  HSK1 {sum(1 for w in hsk if w in toks):>3}/{len(hsk)}')
     stories.append(d)

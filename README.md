@@ -24,6 +24,7 @@ manifest.webmanifest, icons/   app install metadata
 
 - **HSK 1 word grid:** all 300 words in official order, coloured by status (not met → met → learning → known → mastered). Tap a word to hear it and see its meaning and review history.
 - **Spaced repetition:** a word is "met" when it appears in dialogue or in an answer option. 🧠 Review shows due words (meaning, listening, reverse). Right answers move a word up a box (1, 2, 4, 7, 15, 30 days); a wrong answer brings it back in 10 minutes.
+- **Branching stories:** choices, conditional scenes and multiple endings (see *Spring Festival Countdown*). Retrying a chapter rolls back its choices.
 - **Daily streak:** any XP earned in a day keeps the streak 🔥. Daily goal is 50 XP (story answer +10, practice or review +5).
 
 Progress is stored in the browser (localStorage), per device.
@@ -52,6 +53,9 @@ Each node is one of:
 | Narration | `"nar": "…"` |
 | Dialogue | `"who": "Lìli"`, `"av": "👧"`, `"w": "tokens"`, `"en": "English"`, optional `"ex"` |
 | Question | `"ask": "…"`, `"c": [["tokens", "English", 1], ["tokens", "English", 0], …]` |
+| Choice (no wrong answer) | `"ask": "…"`, `"pick": [["tokens", "English", "flag", points], …]`. Picking sets the flag and adds the points. |
+| Conditional | add `"if": "flag"`, `"!flag"`, `"pts>=7"`, `"pts<4"`, or combine with `&` (`"pts>=4&pts<7"`). On a chapter (`q`) node it hides the whole chapter. |
+| Ending | a conditional chapter with `"ending": "Name"`. The end screen shows which ending and how many were found. |
 
 - **Tokens:** `汉字|pinyin|gloss` joined by `;`, e.g. `我|wǒ|I;去|qù|go;酒店。|jiǔ diàn.|hotel`. Add ★ to a gloss for words outside HSK 1.
 - **Picture-only answers:** leave the tokens empty (`["", "10 yuan", 1]`).
