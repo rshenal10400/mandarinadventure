@@ -117,7 +117,7 @@ const AMB = {
   street: [['murmur', 650, .16], ['sizzle', 0, .04]], hutong: [['wind', 380, .07], ['birds', 0, .05]], tea: [['room', 220, .05], ['kettle', 0, .03]],
   taxi: [['engine', 0, .09], ['murmur', 420, .05]], air: [['hall', 520, .09], ['chime', 0, .05]], station: [['hall', 450, .1], ['chime', 0, .06]],
   train: [['rumble', 0, .16], ['clack', 0, .12]], pier: [['waves', 0, .2]], mountain: [['wind', 300, .1], ['birds', 0, .07]], snow: [['wind', 520, .12]],
-  school: [['room', 260, .04], ['tick', 0, .05]], office: [['hum', 0, .03], ['keys', 0, .05]], hotel: [['hall', 380, .07]], fireworks: [['pops', 0, .2], ['murmur', 500, .06]], title: []
+  school: [['room', 260, .04], ['tick', 0, .05]], office: [['hum', 0, .03], ['keys', 0, .05]], hotel: [['hall', 380, .07]], fireworks: [['pops', 0, .2], ['murmur', 500, .06]], rain: [['rain', 0, .22], ['waves', 0, .1]], title: []
 };
 function ambience(bg) {
   SND.wantAmb = bg; if (!SND.ctx) return; if (_amb && _amb.bg === bg) return;
@@ -139,6 +139,7 @@ function ambience(bg) {
     if (k === 'clack') every(1150, t => { hit('drum', t, v * .55, bus); hit('click', t + .02, v * .5, bus); hit('drum', t + .19, v * .45, bus) });
     if (k === 'tick') every(1000, t => hit('tick', t, v * 1.6, bus));
     if (k === 'keys') every(260, t => { if (Math.random() < .35) hit('click', t, v * (.4 + Math.random() * .6), bus) });
+    if (k === 'rain') { const x = loop('highpass', 900, .3, v); lfo(x.g.gain, .13, v * .25, v); const y = loop('bandpass', 2600, .5, v * .5); every(380, t => { if (Math.random() < .5) hit('tick', t, v * .5, bus) }) }
     if (k === 'sizzle') { const a = loop('highpass', 4200, .3, v); lfo(a.g.gain, .19, v * .6, v) }
     if (k === 'kettle') { const a = loop('bandpass', 2600, 6, 0); every(9000, t => { a.g.gain.setTargetAtTime(v, t, 1.2); a.g.gain.setTargetAtTime(0, t + 3, 1.2) }) }
     if (k === 'chime') every(23000, t => { if (Math.random() < .6) { note('bell', 76, t, 2.2, .3, bus); note('bell', 72, t + .55, 2.6, .3, bus) } });

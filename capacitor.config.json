@@ -2,7 +2,19 @@
   "appId": "io.github.rshenal10400.nihaozhongguo",
   "appName": "你好中国",
   "webDir": "www",
-  "android": { "backgroundColor": "#120d17", "allowMixedContent": false },
-  "server": { "androidScheme": "https" },
-  "plugins": { "StatusBar": { "overlaysWebView": false, "backgroundColor": "#120d17", "style": "DARK" } }
+  "android": {
+    "backgroundColor": "#120d17",
+    "allowMixedContent": false,
+    "adjustMarginsForEdgeToEdge": "auto"
+  },
+  "server": {
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "StatusBar": {
+      "overlaysWebView": false,
+      "backgroundColor": "#120d17",
+      "style": "DARK"
+    }
+  }
 }

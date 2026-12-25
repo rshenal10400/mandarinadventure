@@ -5,18 +5,21 @@ const FX = { snow: 'snow', street: 'ember', fireworks: 'ember', tea: 'mote', sta
 let curBg = '';
 
 /* scene with crossfade, particles and ambience */
-function scene(bg, instant) {
-  if (bg === curBg) return; curBg = bg;
+let curWx = '';
+function weather(wx, bg) { const k = wx || FX[bg] || ''; if (k === curWx) return; curWx = k; particles(k); if (wx === 'rain') ambience('rain'); else ambience(bg) }
+function scene(bg, instant, wx) {
+  if (bg === curBg) return weather(wx, bg); curBg = bg; curWx = null;
   const a = $('bg'), b = $('bg2');
   if (instant || reduceMotion || !a.innerHTML) { a.innerHTML = sceneSVG(bg); b.innerHTML = '' }
   else { b.innerHTML = sceneSVG(bg); b.style.transition = 'none'; b.style.opacity = 0; void b.offsetWidth; b.style.transition = ''; b.style.opacity = 1;
     setTimeout(() => { if (curBg !== bg) return; a.innerHTML = b.innerHTML; b.style.transition = 'none'; b.style.opacity = 0; b.innerHTML = ''; void b.offsetWidth; b.style.transition = '' }, 950) }
-  particles(FX[bg] || ''); ambience(bg);
+  weather(wx, bg);
 }
 function particles(kind) {
   const f = $('fx'); f.innerHTML = ''; if (!kind || reduceMotion) return;
   const H = f.clientHeight || 400, W = f.clientWidth || 400; let h = '';
   if (kind === 'snow') for (let k = 0; k < 46; k++) { const s = 1.5 + Math.random() * 3.5; h += `<i class="p" style="left:${Math.random() * 100}%;width:${s}px;height:${s}px;opacity:${.5 + Math.random() * .5};--h:${H}px;--dx:${(Math.random() * 60 - 30).toFixed(0)}px;animation-duration:${(5 + Math.random() * 7).toFixed(1)}s;animation-delay:-${(Math.random() * 10).toFixed(1)}s"></i>` }
+  if (kind === 'rain') { for (let k = 0; k < 70; k++) h += `<i class="rain" style="left:${Math.random() * 104 - 2}%;--h:${H}px;animation-duration:${(.55 + Math.random() * .35).toFixed(2)}s;animation-delay:-${(Math.random() * 2).toFixed(2)}s;opacity:${(.35 + Math.random() * .4).toFixed(2)}"></i>`; h += '<i class="rainsky"></i>' }
   if (kind === 'ember') for (let k = 0; k < 14; k++) h += `<i class="ember" style="left:${Math.random() * 100}%;--dx:${(Math.random() * 60 - 30).toFixed(0)}px;animation-duration:${(5 + Math.random() * 6).toFixed(1)}s;animation-delay:-${(Math.random() * 9).toFixed(1)}s"></i>`;
   if (kind === 'mote') for (let k = 0; k < 16; k++) { const s = 1.5 + Math.random() * 2.5; h += `<i class="mote" style="left:${Math.random() * 100}%;top:${10 + Math.random() * 70}%;width:${s}px;height:${s}px;--dx:${(Math.random() * 40 - 20).toFixed(0)}px;--dy:${(-10 - Math.random() * 30).toFixed(0)}px;animation-duration:${(4 + Math.random() * 5).toFixed(1)}s;animation-delay:-${(Math.random() * 8).toFixed(1)}s"></i>` }
   f.innerHTML = h;
@@ -90,9 +93,9 @@ async function draw() {
   if (i >= N.length) return end();
   const n = N[i]; stopVoice();
   if (n.q) { CHS = { fl: JSON.parse(JSON.stringify(FL)), pts: PTS }; if (n.ending) { ENDING = n.ending; const e = ENDS[sid] = ENDS[sid] || []; if (!e.includes(n.ending)) { e.push(n.ending); LS.s('zhEndings', ENDS) } } }
-  const bgn = (() => { for (let k = i; k >= 0; k--) if (N[k].bg) return N[k].bg })();
+  const bgn = (() => { for (let k = i; k >= 0; k--) if (N[k].bg) return N[k].bg })(), wx = (() => { for (let k = i; k >= 0; k--) { if (N[k].fx) return N[k].fx; if (N[k].q) return '' } return '' })();
   hud(); const b = $('box');
-  if (n.q && cardShown !== i) { cardShown = i; scene(bgn); b.innerHTML = ''; await chapterCard(n) } else scene(bgn);
+  if (n.q && cardShown !== i) { cardShown = i; scene(bgn, 0, wx); b.innerHTML = ''; await chapterCard(n) } else scene(bgn, 0, wx);
   b.scrollTop = 0;
   if (n.nar) {
     setActor(PA, '', 0, 1); const txt = nm(n.nar);

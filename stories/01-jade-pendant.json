@@ -131,7 +131,7 @@
 {"who": "Boatman", "av": "👨‍🌾", "w": "一个人|yí gè rén|one person;二十|èr shí|twenty;块。|kuài.|yuan", "en": "Twenty yuan each."},
 {"ask": "There are three of you. How much in total?", "c": [["", "20 yuan", 0], ["", "60 yuan", 1], ["", "30 yuan", 0]]},
 {"nar": "Zhào Měi pays. “Family first,” she smiles. The boat slips away from the pier. On the dock behind you, a man in a grey coat is watching…"},
-{"q": "Chapter 14 · Rain on the Water", "bg": "pier", "nar": "Halfway across, the sky darkens and the wind turns cold."},
+{"q": "Chapter 14 · Rain on the Water", "bg": "pier", "fx": "rain", "nar": "Halfway across, the sky darkens and the wind turns cold."},
 {"who": "Xiǎo Yuè", "av": "👧", "w": "今天|jīn tiān|today;天气|tiān qì|weather;不|bù|not;好。|hǎo.|good", "en": "The weather isn’t good today."},
 {"who": "Xiǎo Yuè", "av": "👧", "w": "下雨|xià yǔ|rain;了！|le!|(now)", "en": "It’s raining!"},
 {"ask": "Which means “It’s raining”?", "c": [["下雨了。|Xià yǔ le.|it’s raining", "It’s raining.", 1], ["太热了。|Tài rè le.|too hot", "It’s too hot.", 0], ["很好吃。|Hěn hǎo chī.|tasty", "It’s tasty.", 0]]},

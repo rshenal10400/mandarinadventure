@@ -74,6 +74,7 @@ ${tog('spy', SET.pinyin, 'Show pinyin', 'under every character')}${tog('stn', SE
 ${tog('sen', SET.en, 'English translation', 'under each line')}${tog('sls', SET.listen, 'Listening mode', 'hide the text until you tap 👁')}
 ${vol('music', '🎵 Music')}${vol('amb', '🌧 Ambience')}${vol('sfx', '🔔 Effects')}
 <div class="set"><span class="lbl">Theme</span>${seg('thm', [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']], theme)}</div>
+${!CAP && 'caches' in window && Object.keys(AUD.clips).length ? `<div class="set"><span class="lbl">Offline voices <small>save every recording so the website works without internet</small><button class="snd" id="dlv">⬇ Save</button></span></div>` : ''}
 <div class="set"><span class="lbl">Progress <small>stories, words, streak and phrasebook on this device</small><button class="snd" id="rst">Reset…</button></span></div>
 <p class="kbd">Voices: Kokoro TTS (Apache-2.0). Fonts: Noto Sans SC, Ma Shan Zheng (SIL OFL). Version ${APPV}.</p>`, () => { if (i < 0) home() });
   const wireSeg = (id, f) => $(id).querySelectorAll('button').forEach(x => x.onclick = () => { $(id).querySelectorAll('button').forEach(y => y.setAttribute('aria-pressed', y === x)); f(x.dataset.v); sfx('tap') });
@@ -82,6 +83,9 @@ ${vol('music', '🎵 Music')}${vol('amb', '🌧 Ambience')}${vol('sfx', '🔔 Ef
   [['spy', 'pinyin'], ['stn', 'tones'], ['sen', 'en'], ['sls', 'listen']].forEach(([id, k]) => $(id).onchange = () => { SET[k] = $(id).checked ? 1 : 0; saveSet(); sfx('tap') });
   ['music', 'amb', 'sfx'].forEach(k => { const r = $(k); r.oninput = () => { setVol(k, +r.value); r.previousElementSibling.querySelector('span').textContent = Math.round(r.value * 100) + '%' }; r.onchange = () => sfx('ok') });
   $('edn').onclick = () => profileSheet(null);
+  if ($('dlv')) $('dlv').onclick = async () => { const x = $('dlv'), fs = [...new Set(Object.values(AUD.clips))]; x.disabled = true; let n = 0;
+    const c = await caches.open('zh-voices'); for (let k = 0; k < fs.length; k += 8) { await Promise.all(fs.slice(k, k + 8).map(f => c.add('audio/' + f + '.mp3').catch(() => { }))); n = Math.min(fs.length, k + 8); x.textContent = Math.round(n / fs.length * 100) + '%' }
+    x.textContent = '✓ Saved'; toast('All voices saved for offline play.') };
   $('rst').onclick = () => { const x = $('rst'); if (!x.dataset.sure) { x.dataset.sure = 1; x.textContent = 'Tap again to erase everything'; return }
     ['zhSave', 'zhDone', 'zhEndings', 'zhBookAll', 'zhSeen', 'zhWords', 'zhDays'].forEach(k => LS.r(k)); ST.forEach((s, k) => LS.r('zhSave' + (k + 1))); location.reload() };
 }

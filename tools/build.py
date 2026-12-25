@@ -35,6 +35,7 @@ for f in manifest:
         at = f'{f} node {i}'
         if i == 0 and 'bg' not in n: errors.append(f'{at}: first node needs "bg"')
         if 'bg' in n and n['bg'] not in scenes: errors.append(f'{at}: unknown scene "{n["bg"]}" (have {sorted(scenes)})')
+        if 'fx' in n and n['fx'] not in ('rain', 'snow', 'ember', 'mote'): errors.append(f'{at}: "fx" must be rain, snow, ember or mote')
         if 'ex' in n and n['ex'] not in EXPR: errors.append(f'{at}: "ex" must be one of {sorted(EXPR)}')
         if 'w' in n:
             for k in ('who', 'av', 'en'):
