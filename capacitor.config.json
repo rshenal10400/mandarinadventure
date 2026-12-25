@@ -15,6 +15,10 @@
       "overlaysWebView": false,
       "backgroundColor": "#120d17",
       "style": "DARK"
+    },
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_notify",
+      "iconColor": "#b3261e"
     }
   }
 }

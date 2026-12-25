@@ -17,7 +17,7 @@ function done(ok,k){b.querySelectorAll('.opt,.tile').forEach(x=>x.disabled=true)
 const f=$('pfb');f.className=ok?'ok':'bad';f.innerHTML=(ok?'Correct!':'Not quite.')+` <b>${esc(k)}</b> · ${esc(T(P[k][0]).map(t=>t.p).join(' '))} = ${esc(enOf(k))}`;
 sayOpt(P[k][0]);$('prw').innerHTML='<button class="go" id="nx2">Next ▸</button>';$('nx2').onclick=()=>{qi++;q()};$('nx2').focus()}
 function q(){
-if(qi>=qs.length){b.innerHTML=`<h2>Practice done</h2><p class="big">${sc} / ${qs.length}</p><p class="en">${sc===qs.length?'Perfect! 太好了！':sc>=qs.length*.7?'Great work. 很好！':'Keep going. 加油！ (jiā yóu)'}</p>${practiceMenu()}<div class="row"><button class="snd" id="pbk">📖 Phrasebook</button><button class="snd" id="cb">Close</button></div>`;wirePM(b);$('pbk').onclick=openBook;$('cb').onclick=()=>b.classList.remove('on');return}
+if(qi>=qs.length){quest('drill');b.innerHTML=`<h2>Practice done</h2><p class="big">${sc} / ${qs.length}</p><p class="en">${sc===qs.length?'Perfect! 太好了！':sc>=qs.length*.7?'Great work. 很好！':'Keep going. 加油！ (jiā yóu)'}</p>${practiceMenu()}<div class="row"><button class="snd" id="pbk">📖 Phrasebook</button><button class="snd" id="cb">Close</button></div>`;wirePM(b);$('pbk').onclick=openBook;$('cb').onclick=()=>b.classList.remove('on');return}
 const {k,t}=qs[qi],w=P[k][0],ans=enOf(k);
 const head=`<h2>${MODES[t].replace(/^\S+ /,'')} · ${qi+1} / ${qs.length}</h2>`,foot=`<p id="pfb"></p><div class="row" id="prw"><button class="snd" id="cb">Quit</button></div>`;
 if(t==='order'){const tk=toks(w),order=shuf(tk.map((x,i)=>i));let picked=[];

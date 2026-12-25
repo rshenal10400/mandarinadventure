@@ -6,7 +6,7 @@ Usage: python3 tools/build.py
 import json, re, sys, pathlib, hashlib, shutil, datetime
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / 'src'
-JS_ORDER = ['core', 'scenes', 'chars', 'audio', 'words', 'practice', 'game', 'menus', 'platform', 'boot']
+JS_ORDER = ['core', 'scenes', 'chars', 'audio', 'words', 'grammar', 'quests', 'practice', 'game', 'exam', 'speak', 'menus', 'platform', 'boot']
 js_src = '\n'.join((SRC / 'js' / f'{n}.js').read_text(encoding='utf-8') for n in JS_ORDER)
 app = (SRC / 'index.html').read_text(encoding='utf-8').replace('/*CSS*/', (SRC / 'css/app.css').read_text(encoding='utf-8')).replace('/*JS*/', js_src)
 scenes = set(re.findall(r'^(\w+): u => svgWrap', (SRC / 'js/scenes.js').read_text(encoding='utf-8'), re.M))

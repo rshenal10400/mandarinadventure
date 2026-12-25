@@ -1,21 +1,84 @@
-# Builds the Android app (APK) on every push to main and publishes it as a GitHub Release.
-name: Android APK
+# On every push to main:
+#   1. content: record voices for any new story lines, rebuild the web game, play every story in a headless
+#      browser, and commit the results (audio/, index.html, sw.js) back to main so the website updates.
+#   2. apk: build the Android app from that commit and publish it as a GitHub Release.
+# So you can edit a story on GitHub and get voices, a tested website and a new APK without running anything.
+name: Build, test and release
 on:
   push:
     branches: [main]
   workflow_dispatch:
 permissions:
   contents: write
+  pages: write
 concurrency:
-  group: android-${{ github.ref }}
-  cancel-in-progress: true
+  group: build-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
+  content:
+    runs-on: ubuntu-latest
+    outputs:
+      sha: ${{ steps.commit.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Which lines still need a voice?
+        id: need
+        run: |
+          python3 tools/build.py | tee build.log
+          n=$(grep -oP 'for \K[0-9]+(?= more)' build.log || echo 0)
+          echo "missing=$n" >> "$GITHUB_OUTPUT"
+      - name: Voice model (cached)
+        if: steps.need.outputs.missing != '0'
+        uses: actions/cache@v4
+        with:
+          path: ~/kokoro
+          key: kokoro-multi-lang-v1_1
+      - name: Record new voices
+        if: steps.need.outputs.missing != '0'
+        run: |
+          if [ ! -f ~/kokoro/kokoro-multi-lang-v1_1/model.onnx ]; then
+            mkdir -p ~/kokoro && curl -sSL https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/kokoro-multi-lang-v1_1.tar.bz2 | tar xj -C ~/kokoro
+          fi
+          which ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          pip install --quiet sherpa-onnx numpy
+          python3 tools/gen_voices.py --prune --model ~/kokoro/kokoro-multi-lang-v1_1
+          python3 tools/build.py
+      - name: Play every story (headless Chromium)
+        run: |
+          pip install --quiet playwright
+          python3 -m playwright install --with-deps chromium > /dev/null
+          python3 tools/playtest.py --shots shots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playtest-screenshots
+          path: shots/
+      - name: Commit voices and the built game
+        id: commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add audio index.html sw.js dist
+          if git diff --cached --quiet; then echo "Nothing to commit"; else
+            git commit -m "Build: voices and game for ${GITHUB_SHA::7}" && git push
+            gh api -X POST "repos/${{ github.repository }}/pages/builds" > /dev/null || echo "(Pages will rebuild on its own)"
+          fi
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+        env:
+          GH_TOKEN: ${{ github.token }}
+
   apk:
+    needs: content
     runs-on: ubuntu-latest
     env:
       BUILD_NUMBER: ${{ github.run_number }}
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: ${{ needs.content.outputs.sha }}
       - uses: actions/setup-node@v5
         with:
           node-version: 24
@@ -26,7 +89,6 @@ jobs:
           java-version: 21
       - name: Android SDK licences (the SDK is preinstalled on GitHub's Ubuntu runners)
         run: |
-          echo "ANDROID_HOME=$ANDROID_HOME"
           SDKM=$(ls "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | head -1)
           yes | "$SDKM" --licenses > /dev/null || true
       - name: Signing key (from the APK_KEY_SEED secret; nothing secret is in the repo)
@@ -49,7 +111,7 @@ jobs:
       - name: Name the APK
         run: |
           mkdir -p out
-          cp android/app/build/outputs/apk/release/app-release.apk "out/NiHaoZhongguo-1.0.${BUILD_NUMBER}.apk"
+          cp android/app/build/outputs/apk/release/app-release.apk "out/NiHaoZhongguo-1.1.${BUILD_NUMBER}.apk"
           ls -la out
       - uses: actions/upload-artifact@v4
         with:
@@ -58,12 +120,13 @@ jobs:
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.${{ github.run_number }}
-          name: 你好中国 1.0.${{ github.run_number }}
+          tag_name: v1.1.${{ github.run_number }}
+          target_commitish: ${{ needs.content.outputs.sha }}
+          name: 你好中国 1.1.${{ github.run_number }}
           make_latest: true
           files: out/*.apk
           body: |
             Android app for **你好，中国 · Mandarin Adventures** (HSK 1).
             Download the `.apk` below and open it on your phone to install. You may need to allow installing apps from your browser or file manager.
-            ${{ env.STABLE_KEY == '1' && 'Updates install over earlier versions and keep your progress.' || '⚠️ Built with a temporary signing key: uninstall the previous version before installing this one (progress will reset). Add the APK_KEY_SEED secret to fix this.' }}
-            Built from commit ${{ github.sha }}.
+            ${{ env.STABLE_KEY == '1' && 'Updates install over earlier versions and keep your progress.' || '⚠️ Built with a temporary signing key: uninstall the previous version before installing this one (progress will reset, so make a backup first in Settings › Backup & restore). Add the APK_KEY_SEED secret to fix this.' }}
+            Built from commit ${{ needs.content.outputs.sha }}.

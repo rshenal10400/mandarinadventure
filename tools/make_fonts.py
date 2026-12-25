@@ -15,8 +15,9 @@ text = ''.join(p.read_text(encoding='utf-8') for p in (ROOT / 'stories').glob('*
 text += (ROOT / 'tools/hsk1.tsv').read_text(encoding='utf-8')
 text += ''.join(p.read_text(encoding='utf-8') for p in (ROOT / 'src').rglob('*.*'))
 cjk = sorted(set(re.findall(r'[\u3000-\u303f\u4e00-\u9fff\uff00-\uffef]', text)))
-latin = [chr(c) for c in range(0x20, 0x17f)] + list('ǎǐǒǔǖǘǚǜǍǏǑǓ‘’“”–—…·•★✓✕▸▶↺')
+latin = [chr(c) for c in range(0x20, 0x17f)] + list('ǎǐǒǔǖǘǚǜǍǏǑǓ•★✓✕▸▶↺')
 OUT = ROOT / 'fonts'; OUT.mkdir(exist_ok=True)
+WIDE = set('‘’“”–—…·')  # left out: Noto Sans SC draws these full-width, which looks wrong in English; the system font draws them instead
 
 def sub(src, chars, dst):
     f = TTFont(src); o = subset.Options(); o.flavor = 'woff2'; o.layout_features = ['*']; o.notdef_outline = True
@@ -25,7 +26,7 @@ def sub(src, chars, dst):
 N = pathlib.Path(a.noto)
 for w in (400, 500, 700):
     parts = []
-    for name, chars in ((f'noto-sans-sc-chinese-simplified-{w}-normal.woff2', cjk + latin), (f'noto-sans-sc-latin-{w}-normal.woff2', latin), (f'noto-sans-sc-latin-ext-{w}-normal.woff2', latin)):
+    for name, chars in ((f'noto-sans-sc-chinese-simplified-{w}-normal.woff2', [c for c in cjk + latin if c not in WIDE]), (f'noto-sans-sc-latin-{w}-normal.woff2', latin), (f'noto-sans-sc-latin-ext-{w}-normal.woff2', latin)):
         tmp = OUT / f'_tmp_{w}_{len(parts)}.ttf'; f = TTFont(N / name); f.flavor = None
         o = subset.Options(); o.layout_features = ['*']; o.notdef_outline = True; s = subset.Subsetter(o); s.populate(text=''.join(chars)); s.subset(f); f.save(tmp); parts.append(tmp)
     try:

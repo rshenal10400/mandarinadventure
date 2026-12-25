@@ -11,13 +11,11 @@ if(!WS[z]){WS[z]={s:0,b:0,d:Date.now(),ok:0,no:0};n++}WS[z].s++});saveWS();newWo
 function wstate(z){const s=WS[z];if(!s)return 'new';if(s.b>=5)return 'mastered';if(s.b>=3)return 'known';if(s.b>=1)return 'learning';return 'met'}
 const dueList=()=>Object.keys(WS).filter(z=>WS[z].d<=Date.now()).sort((a,b)=>WS[a].b-WS[b].b||WS[a].d-WS[b].d);
 function streak(){let t=Date.now(),n=0;if(!(DAYS[dkey(t)]>0))t-=DAY;while(DAYS[dkey(t)]>0){n++;t-=DAY}return n}
-function addXP(n){const d=today(),before=DAYS[d]||0;DAYS[d]=before+n;LS.s('zhDays',DAYS);
-if(before<GOAL&&DAYS[d]>=GOAL)toast(`🎯 Daily goal reached! 🔥 ${streak()}-day streak`,3500);else if(!before)toast(`🔥 ${streak()}-day streak! Keep it going.`)}
-function toast(msg,ms){let t=$('toast');if(!t){t=document.createElement('div');t.id='toast';t.setAttribute('role','status');document.body.appendChild(t)}
-t.textContent=msg;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),ms||2200)}
+function addXP(n){const d=today(),before=DAYS[d]||0,tb=totalXP();DAYS[d]=before+n;LS.s('zhDays',DAYS);onXP(tb,tb+n);
+if(before<GOAL&&DAYS[d]>=GOAL){toast(`🎯 Daily goal reached! 🔥 ${streak()}-day streak`,3500);planReminders()}else if(!before)toast(`🔥 ${streak()}-day streak! Keep it going.`)}
 function dailyCard(){const x=DAYS[today()]||0,s=streak(),pct=Math.min(100,Math.round(x/GOAL*100)),due=dueList().length,met=Object.keys(WS).length;
 return `<div class="daily"><div class="row" style="margin:0;justify-content:space-between"><b>🔥 ${s}-day streak</b><span class="en" style="margin:0">Today ${Math.min(x,GOAL)}/${GOAL} XP${x>=GOAL?' ✓':''}</span></div><div class="bar"><i style="width:${pct}%"></i></div>
-</div>`}
+${questCard()}</div>`}
 function wireDaily(){if($('rv2'))$('rv2').onclick=()=>review();if($('wg'))$('wg').onclick=openWords}
 /* word grid */
 function openWords(sel){const b=$('book'),cnt={new:0,met:0,learning:0,known:0,mastered:0};HSK.forEach(r=>cnt[wstate(r[0])]++);
@@ -52,7 +50,7 @@ else{opts=shuf([r,...dist(z)]);
 b.innerHTML=head+`<p class="ask">${lis?'Listen. What does it mean?':'What does this word mean?'}</p><div class="pq" id="pqz">${lis?'<button class="snd" id="big" style="font-size:2rem;padding:14px 22px" aria-label="Play audio">🔊</button>':`<b class="wbig" style="font-size:2.6rem">${esc(r[0])}</b><br><i class="wpy">${esc(r[1])}</i>`}</div><div class="row" style="justify-content:center">${lis?'':'<button class="snd" id="pl2" aria-label="Play audio">🔊</button>'}</div><div>`+opts.map((o,ix)=>`<button class="opt" data-i="${ix}">${esc(o[2])}</button>`).join('')+'</div>'+foot;sayWord(z)}
 if($('pl2'))$('pl2').onclick=()=>sayWord(z);if($('big'))$('big').onclick=()=>sayWord(z);$('cb').onclick=()=>b.classList.remove('on');b.scrollTop=0;
 b.querySelectorAll('.opt').forEach(el=>el.onclick=()=>{const ok=opts[+el.dataset.i]===r;b.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(opts[+x.dataset.i]===r)x.classList.add('right')});
-if(!ok)el.classList.add('wrong');else{sc++;addXP(5)}sfx(ok?'ok':'bad');haptic(ok?'ok':'bad');grade(z,ok);if(lis)$('pqz').innerHTML=`<b class="wbig" style="font-size:2.6rem">${esc(r[0])}</b><br><i class="wpy">${esc(r[1])}</i>`;
+if(!ok)el.classList.add('wrong');else{sc++;addXP(5)}sfx(ok?'ok':'bad');haptic(ok?'ok':'bad');grade(z,ok);quest('review');if(lis)$('pqz').innerHTML=`<b class="wbig" style="font-size:2.6rem">${esc(r[0])}</b><br><i class="wpy">${esc(r[1])}</i>`;
 const f=$('pfb');f.className=ok?'ok':'bad';f.innerHTML=(ok?'Correct!':'Not quite.')+` <b>${esc(r[0])}</b> · ${esc(r[1])} = ${esc(r[2])}`+(ok?` <span class="en">· next in ${BOX[WS[z].b]} day${BOX[WS[z].b]>1?'s':''}</span>`:' <span class="en">· back again soon</span>');
 if(t!=='mean'||lis)sayWord(z);$('prw').innerHTML='<button class="go" id="nx2">Next ▸</button>';$('nx2').onclick=()=>{qi++;q()};$('nx2').focus()})}
 q()}

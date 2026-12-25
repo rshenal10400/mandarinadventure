@@ -14,6 +14,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 AUD = ROOT / 'audio'
 ap = argparse.ArgumentParser()
 ap.add_argument('--model', required=True)
+ap.add_argument('--prune', action='store_true', help='delete recordings no story uses any more')
 ap.add_argument('--minutes', type=float, default=0, help='stop after this many minutes (0 = no limit)')
 args = ap.parse_args()
 V = json.loads((ROOT / 'tools/voices.json').read_text(encoding='utf-8'))
@@ -88,5 +89,9 @@ done = {k: name(k) for k in jobs if (AUD / f'{name(k)}.mp3').exists()}
 cast = {w: (c if c == 'player' else sid_for(w, '')) for w, c in V['cast'].items()}
 (AUD / 'index.json').write_text(json.dumps({'player': V['player'], 'words': V['words'], 'cast': V['cast'],
     'by_avatar': V['by_avatar'], 'default': V['default'], 'clips': done}, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
+if args.prune:
+    keep = set(done.values()); old = [p for p in AUD.glob('*.mp3') if p.stem not in keep]
+    for p in old: p.unlink()
+    print(f'pruned {len(old)} unused recordings')
 size = sum(p.stat().st_size for p in AUD.glob('*.mp3'))
 print(f'{len(done)}/{len(jobs)} clips ready, {size / 1e6:.1f} MB')

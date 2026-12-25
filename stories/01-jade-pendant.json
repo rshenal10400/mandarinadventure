@@ -104,7 +104,7 @@
 {"who": "Xiǎo Yuè", "av": "👧", "w": "我的|wǒ de|my;爸爸|bà ba|dad;是|shì|is;林先生。|Lín xiān sheng.|Mr. Lin", "en": "My dad is Mr. Lin."},
 {"nar": "Soon she falls asleep against the window. The jade glows, and the map shows a river, a bridge, a tower."},
 {"ask": "Whisper good night.", "c": [["晚安。|Wǎn ān.|good night", "Good night.", 1], ["早上好。|Zǎo shang hǎo.|good morning", "Good morning.", 0], ["再见。|Zài jiàn.|goodbye", "Goodbye.", 0]]},
-{"q": "Chapter 11 · Dinner in Shanghai", "bg": "street", "nar": "Shanghai at last. Starving, you and Xiǎo Yuè find a lively little restaurant."},
+{"q": "Chapter 11 · Dinner in Shanghai", "bg": "restaurant", "nar": "Shanghai at last. Starving, you and Xiǎo Yuè find a lively little restaurant."},
 {"who": "Waiter", "av": "🧑‍🍳", "w": "你们|nǐ men|you (pl.);吃|chī|eat;什么？|shén me?|what", "en": "What will you eat?"},
 {"ask": "Order rice and vegetables.", "c": [["我们|wǒ men|we;要|yào|want;米饭|mǐ fàn|rice;和|hé|and;菜。|cài.|vegetables", "We’d like rice and vegetables.", 1], ["我们|wǒ men|we;去|qù|go;火车站。|huǒ chē zhàn.|train station", "We’re going to the train station.", 0], ["我|wǒ|I;叫|jiào|be called;{n}。|{n}|your name", "My name is {n}.", 0]]},
 {"who": "Waiter", "av": "🧑‍🍳", "w": "好的。|Hǎo de.|OK;喝|hē|drink;什么？|shén me?|what", "en": "OK. What would you like to drink?"},

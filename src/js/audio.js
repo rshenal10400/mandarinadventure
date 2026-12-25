@@ -1,7 +1,7 @@
 /* ---------- audio: recorded voices, procedural music, ambience and UI sounds ---------- */
 const AUD = { clips: {}, cast: {}, player: { f: 14, m: 92 }, words: 19, by_avatar: {}, default: 80 };
 function setAudioIndex(ix) { if (ix) Object.assign(AUD, ix); AUD.byText = {}; for (const k in AUD.clips) { const t = k.slice(k.indexOf('|') + 1); if (!AUD.byText[t]) AUD.byText[t] = AUD.clips[k] } }
-const SET = Object.assign({ rate: .85, pv: 'f', music: .45, amb: .55, sfx: .7, tones: 0, pinyin: 1, en: 0, listen: 0 }, LS.g('zhSettings', {}));
+const SET = Object.assign({ rate: .85, pv: 'f', music: .45, amb: .55, sfx: .7, tones: 0, pinyin: 1, en: 0, listen: 0, vary: 1, gram: 1, remind: 0, rtime: '19:30' }, LS.g('zhSettings', {}));
 const saveSet = () => LS.s('zhSettings', SET);
 
 /* which recorded voice speaks a line */
@@ -117,7 +117,9 @@ const AMB = {
   street: [['murmur', 650, .16], ['sizzle', 0, .04]], hutong: [['wind', 380, .07], ['birds', 0, .05]], tea: [['room', 220, .05], ['kettle', 0, .03]],
   taxi: [['engine', 0, .09], ['murmur', 420, .05]], air: [['hall', 520, .09], ['chime', 0, .05]], station: [['hall', 450, .1], ['chime', 0, .06]],
   train: [['rumble', 0, .16], ['clack', 0, .12]], pier: [['waves', 0, .2]], mountain: [['wind', 300, .1], ['birds', 0, .07]], snow: [['wind', 520, .12]],
-  school: [['room', 260, .04], ['tick', 0, .05]], office: [['hum', 0, .03], ['keys', 0, .05]], hotel: [['hall', 380, .07]], fireworks: [['pops', 0, .2], ['murmur', 500, .06]], rain: [['rain', 0, .22], ['waves', 0, .1]], title: []
+  school: [['room', 260, .04], ['tick', 0, .05]], office: [['hum', 0, .03], ['keys', 0, .05]], hotel: [['hall', 380, .07]], fireworks: [['pops', 0, .2], ['murmur', 500, .06]], rain: [['rain', 0, .22], ['waves', 0, .1]], title: [],
+  restaurant: [['murmur', 600, .12], ['sizzle', 0, .03]], home: [['room', 240, .04], ['tick', 0, .04]], supermarket: [['hall', 600, .07], ['chime', 0, .05]],
+  bookstore: [['room', 200, .04], ['tick', 0, .03]], cinema: [['hall', 340, .06], ['murmur', 480, .05]], hospital: [['hum', 0, .03], ['hall', 520, .05], ['chime', 0, .04]], park: [['wind', 340, .06], ['birds', 0, .08]]
 };
 function ambience(bg) {
   SND.wantAmb = bg; if (!SND.ctx) return; if (_amb && _amb.bg === bg) return;
@@ -170,7 +172,7 @@ function haptic(kind) {
 const VO = { el: null, src: null, an: null, buf: null, speaking: false, onWord: null, raf: 0 };
 function stopVoice() { if (VO.el) { VO.el.pause(); VO.el.onended = null } try { speechSynthesis.cancel() } catch (e) { } voiceDone() }
 function voiceDone() { VO.speaking = false; cancelAnimationFrame(VO.raf); document.body.classList.remove('talking'); setMouth(0); if (SND.duck) SND.duck.gain.setTargetAtTime(1, SND.ctx.currentTime, .3); if (VO.onEnd) { const f = VO.onEnd; VO.onEnd = null; f() } }
-function setMouth(v) { const m = document.querySelector('#cast .chr .mouthOpen'); if (m) m.style.transform = `scaleY(${v.toFixed(2)})` }
+function setMouth(v) { const m = document.querySelector('#cast .actor.act .chr .mouthOpen') || document.querySelector('#cast .actor.on .chr .mouthOpen'); if (m) m.style.transform = `scaleY(${v.toFixed(2)})` }
 /* speak(text, {sid, w, onProgress, onEnd, rate}) */
 function speak(text, o) {
   o = o || {}; stopVoice(); if (!text) return;
