@@ -1,2 +1,9 @@
 __pycache__/
 .DS_Store
+node_modules/
+www/
+android/app/src/main/assets/public/
+android/app/build/
+android/build/
+android/.gradle/
+tools/.word-lexicon.txt

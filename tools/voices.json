@@ -1,0 +1,31 @@
+{
+"_about": "Voice casting for tools/gen_voices.py. Speaker ids are Kokoro multi-lang v1.1 (3-57 female, 58-102 male). 'cast' wins over 'by_avatar'; unknown speakers fall back by avatar emoji, then 'default'. 'player' voices read answer options, choices and the player's own lines; 'words' reads HSK 1 word clips.",
+"speed": 0.95,
+"player": {"f": 14, "m": 92},
+"words": 19,
+"default": 80,
+"by_avatar": {
+  "kid": 41, "girl": 44, "youngwoman": 48, "woman": 52, "oldwoman": 46,
+  "youngman": 89, "man": 78, "oldman": 101,
+  "👧": "girl", "🧒": "kid", "👩": "woman", "👩‍💼": "woman", "👩‍🍳": "woman", "👩‍🎓": "youngwoman", "👩‍🏫": "woman", "👩‍💻": "youngwoman",
+  "👩‍🦰": "woman", "💁‍♀️": "woman", "🌸": "youngwoman", "👰": "youngwoman", "👗": "youngwoman", "🙋": "woman", "🎟️": "youngwoman", "📋": "woman",
+  "👵": "oldwoman", "👴": "oldman", "🧓": "oldman",
+  "👨": "man", "👨‍💼": "man", "🧑‍💼": "man", "👨‍🍳": "man", "🧑‍🍳": "man", "👨‍🌾": "man", "👨‍⚕️": "man", "🧑‍⚕️": "woman", "🧑‍⚖️": "oldman",
+  "🧑‍✈️": "man", "🙋‍♂️": "youngman", "🤵": "youngman", "🧑": "youngman", "🧑‍🦱": "man", "🧔": "man", "🕶️": "man", "👮": "man", "🛂": "man",
+  "🎤": "man", "🎵": "youngman", "📷": "man", "🎂": "man", "🎬": "youngman", "🌷": "man", "🍜": "man", "👨‍💻": "youngman", "🤒": "youngman", "🧣": "youngman",
+  "🐼": "oldman", "🦜": "kid", "🤖": "oldman", "👻": "man", "🧊": "kid", "🐟": "man", "📜": "oldman", "📞": "man", "🚪": "oldman", "🗣️": "man"
+},
+"cast": {
+  "Xiǎo Yuè": 43, "Mr. Lin": 63, "Zhào Měi": 26, "Ms. Zhao": 26, "Mr. Wang": 68, "Dr. Li": 82,
+  "Grandma Mei": 13, "Mr. Wei": 96, "Li Ming": 75, "Chef Yu": 65, "Judge": 72, "Parrot": 40, "Robo-Chef 3000": 62, "Boss Panda": 67, "Bouncer": 71,
+  "Mr. Chen": 86, "Ms. Wang": 57, "Little Cold": 11, "Golden Ghost": 60, "Writer": 95,
+  "Xiao Yu": 36, "Meimei": 3, "Zhang Wei": 66, "Mr. Huang": 61, "Ms. Liu": 47, "Ms. Sun": 35,
+  "Mr. Zhao": 94, "Little Seven": 54, "Lady": 42, "Tall Man": 101, "Chef": 81, "Boss M": 81, "Young Zhao": 85, "Clerk": 91,
+  "Lìli": 39, "Brother": 23, "Mom": 51, "Dad": 76,
+  "Ms. Gao": 18, "Xiao Wang": 87, "Xiao Mei": 37,
+  "Master Bai": 63, "Bai Dong": 80, "Bai Xue": 20, "Xiao Lin": 99, "Ms. Fang": 53, "Mr. Tian": 83, "Old Ma": 72,
+  "Xiao Zhou": 77, "Shopkeeper": 68,
+  "Li Na": 27, "Grandma": 46, "Xiao Bao": 44, "Uncle Li": 70,
+  "Voice": "player", "Past You": "player", "{n}": "player"
+}
+}

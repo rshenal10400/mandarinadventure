@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">你好中国</string>
+    <string name="title_activity_main">你好中国</string>
+    <string name="package_name">io.github.rshenal10400.nihaozhongguo</string>
+    <string name="custom_url_scheme">io.github.rshenal10400.nihaozhongguo</string>
+</resources>

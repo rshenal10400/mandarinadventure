@@ -1,10 +1,15 @@
 #!/usr/bin/env python3
-"""Validate stories/*.json, report HSK 1 coverage, and inline everything into one HTML file.
-Usage: python3 tools/build.py   ->  index.html (the game, served by GitHub Pages) + sw.js"""
-import json, re, sys, pathlib, hashlib
+"""Validate stories, report HSK 1 / voice / font coverage, and build the game.
+Usage: python3 tools/build.py
+  -> index.html (website, GitHub Pages) + sw.js (offline cache)
+  -> www/ (the same game plus voices, fonts and icons, for the Android app)"""
+import json, re, sys, pathlib, hashlib, shutil, datetime
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-app = (ROOT / 'app.html').read_text(encoding='utf-8')
-scenes = set(re.findall(r'^(\w+):svg\(', app, re.M))
+SRC = ROOT / 'src'
+JS_ORDER = ['core', 'scenes', 'chars', 'audio', 'words', 'practice', 'game', 'menus', 'platform', 'boot']
+js_src = '\n'.join((SRC / 'js' / f'{n}.js').read_text(encoding='utf-8') for n in JS_ORDER)
+app = (SRC / 'index.html').read_text(encoding='utf-8').replace('/*CSS*/', (SRC / 'css/app.css').read_text(encoding='utf-8')).replace('/*JS*/', js_src)
+scenes = set(re.findall(r'^(\w+): u => svgWrap', (SRC / 'js/scenes.js').read_text(encoding='utf-8'), re.M))
 manifest = json.loads((ROOT / 'stories/index.json').read_text(encoding='utf-8'))
 hsk_rows = [l.split('\t') for l in (ROOT / 'tools/hsk1.tsv').read_text(encoding='utf-8').strip().split('\n')]
 if any(len(r) != 3 for r in hsk_rows): sys.exit('tools/hsk1.tsv: every line needs word<TAB>pinyin<TAB>meaning')
@@ -63,12 +68,41 @@ covered = [w for w in hsk if w in tokens_all]
 print(f'HSK 1 coverage (as tappable words): {len(covered)}/{len(hsk)}')
 missing = [w for w in hsk if w not in tokens_all]
 if missing: print('  missing:', ' '.join(missing))
+# voices: which spoken lines have a recording
+aud_path = ROOT / 'audio/index.json'
+audio = json.loads(aud_path.read_text(encoding='utf-8')) if aud_path.exists() else None
+if audio:
+    have = {k.split('|', 1)[1] for k in audio['clips']}
+    def zh(w): return ''.join(t.split('|')[0] for t in w.split(';')).replace('{n}', '').strip('，, ')
+    need = {zh(n['w']) for d in stories for n in d['nodes'] if 'w' in n} | {zh(o[0]) for d in stories for n in d['nodes'] for o in n.get('c', []) + n.get('pick', []) if o[0]}
+    miss = sorted(t for t in need if t and t not in have)
+    print(f'voices: {len(need) - len(miss)}/{len(need)} story lines recorded' + (f' (run tools/gen_voices.py for {len(miss)} more)' if miss else ''))
+else:
+    print('voices: none yet (run tools/gen_voices.py); the browser voice is used instead')
+# fonts: characters the bundled subset lacks fall back to the system font
+fc = ROOT / 'fonts/chars.txt'
+if fc.exists():
+    used = set(cjk(json.dumps(stories, ensure_ascii=False)) + cjk(js_src)) | set(''.join(hsk))
+    lack = sorted(used - set(fc.read_text(encoding='utf-8')))
+    if lack: print(f'fonts: {len(lack)} characters not in the bundled font (run tools/make_fonts.py): {"".join(lack[:40])}')
 js = lambda o: json.dumps(o, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
-out = app.replace('<!--STORIES-->', f'<script>window.__STORIES__={js(stories)};window.__HSK1__={js(hsk_rows)};</script>', 1)
-(ROOT / 'index.html').write_text(out, encoding='utf-8')
+data = f'<script>window.__STORIES__={js(stories)};window.__HSK1__={js(hsk_rows)};window.__AUDIO__={js(audio)};</script>'
+out = app.replace('<!--DATA-->', data, 1)
 version = hashlib.sha1(out.encode()).hexdigest()[:10]
+stamp = datetime.date.today().strftime('%Y.%m.%d')
+out = out.replace('<script>window.__STORIES__', f'<script>window.__APPV__="{stamp}-{version[:6]}";window.__STORIES__', 1)
+(ROOT / 'index.html').write_text(out, encoding='utf-8')
 sw = (ROOT / 'tools/sw.template.js').read_text(encoding='utf-8').replace('__VERSION__', version)
 (ROOT / 'sw.js').write_text(sw, encoding='utf-8')
 (ROOT / 'dist').mkdir(exist_ok=True)   # old link from before the app moved to index.html
 (ROOT / 'dist/mandarin-adventures.html').write_text('<!DOCTYPE html><meta charset="utf-8"><title>你好，中国</title><meta http-equiv="refresh" content="0; url=../"><script>location.replace("../")</script><a href="../">Open the game</a>\n', encoding='utf-8')
-print(f'built index.html ({len(out)//1024} KB), sw.js cache zh-{version}')
+# www/: everything the Android app bundles
+www = ROOT / 'www'
+if www.exists(): shutil.rmtree(www)
+www.mkdir()
+(www / 'index.html').write_text(out, encoding='utf-8')
+for d in ('icons', 'fonts', 'audio'):
+    if (ROOT / d).exists(): shutil.copytree(ROOT / d, www / d, ignore=shutil.ignore_patterns('index.json', 'chars.txt'))
+shutil.copy(ROOT / 'manifest.webmanifest', www)
+size = sum(f.stat().st_size for f in www.rglob('*') if f.is_file())
+print(f'built index.html ({len(out)//1024} KB), sw.js cache zh-{version}, www/ {size/1e6:.1f} MB')

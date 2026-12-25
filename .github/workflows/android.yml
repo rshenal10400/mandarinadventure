@@ -1,0 +1,65 @@
+# Builds the Android app (APK) on every push to main and publishes it as a GitHub Release.
+name: Android APK
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    env:
+      BUILD_NUMBER: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: android-actions/setup-android@v3
+      - name: Signing key (from the APK_KEY_SEED secret; nothing secret is in the repo)
+        env:
+          APK_KEY_SEED: ${{ secrets.APK_KEY_SEED }}
+        run: |
+          pip install --quiet cryptography
+          python3 tools/apk_key.py
+      - name: Build the web game
+        run: python3 tools/build.py
+      - name: Copy it into the Android project
+        run: |
+          npm ci
+          npx cap sync android
+      - name: Build the APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon --stacktrace
+      - name: Name the APK
+        run: |
+          mkdir -p out
+          cp android/app/build/outputs/apk/release/app-release.apk "out/NiHaoZhongguo-1.0.${BUILD_NUMBER}.apk"
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NiHaoZhongguo-apk
+          path: out/*.apk
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: 你好中国 1.0.${{ github.run_number }}
+          make_latest: true
+          files: out/*.apk
+          body: |
+            Android app for **你好，中国 · Mandarin Adventures** (HSK 1).
+            Download the `.apk` below and open it on your phone to install. You may need to allow installing apps from your browser or file manager.
+            ${{ env.STABLE_KEY == '1' && 'Updates install over earlier versions and keep your progress.' || '⚠️ Built with a temporary signing key: uninstall the previous version before installing this one (progress will reset). Add the APK_KEY_SEED secret to fix this.' }}
+            Built from commit ${{ github.sha }}.

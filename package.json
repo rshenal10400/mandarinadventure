@@ -1,0 +1,21 @@
+{
+  "name": "mandarin-adventures",
+  "version": "1.0.0",
+  "private": true,
+  "description": "你好，中国 · HSK 1 Mandarin story adventures (web + Android)",
+  "scripts": {
+    "build": "python3 tools/build.py",
+    "android:sync": "python3 tools/build.py && npx cap sync android",
+    "android:apk": "npm run android:sync && cd android && ./gradlew assembleRelease"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.2.1",
+    "@capacitor/app": "9.0.3",
+    "@capacitor/core": "9.2.1",
+    "@capacitor/haptics": "9.0.0",
+    "@capacitor/status-bar": "9.0.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.2.1"
+  }
+}
